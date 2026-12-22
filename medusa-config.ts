@@ -73,6 +73,45 @@ const fileProvider = useS3
       },
     }
 
+/**
+ * Betaalaanbieders verschijnen pas als hun sleutel is ingevuld. Zet ze daarna
+ * aan per regio: Settings > Regions > Payment Providers. De testbetaling
+ * (pp_system_default) zit altijd in Medusa.
+ */
+const stripeKey = process.env.STRIPE_API_KEY
+const mollieKey = process.env.MOLLIE_API_KEY
+
+const paymentProviders = [
+  ...(stripeKey
+    ? [
+        {
+          resolve: "@medusajs/medusa/payment-stripe",
+          id: "stripe",
+          options: {
+            apiKey: stripeKey,
+            webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+            capture: true,
+          },
+        },
+      ]
+    : []),
+  ...(mollieKey
+    ? [
+        {
+          resolve: "./src/modules/mollie",
+          id: "mollie",
+          options: {
+            apiKey: mollieKey,
+            serverUrl: publicUrl,
+            storefrontUrl,
+            description: process.env.MOLLIE_DESCRIPTION,
+            apiEndpoint: process.env.MOLLIE_API_ENDPOINT,
+          },
+        },
+      ]
+    : []),
+]
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -100,6 +139,14 @@ module.exports = defineConfig({
       resolve: "@medusajs/medusa/file",
       options: { providers: [fileProvider] },
     },
+    ...(paymentProviders.length
+      ? [
+          {
+            resolve: "@medusajs/medusa/payment",
+            options: { providers: paymentProviders },
+          },
+        ]
+      : []),
     ...(redisUrl
       ? [
           {

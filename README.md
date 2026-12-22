@@ -32,7 +32,11 @@ you build yourself — so this repository *is* the image.
 | `MEDUSA_ADMIN_EMAIL`, `MEDUSA_ADMIN_PASSWORD` | first boot | The first admin user. Created once; changing them later does not rewrite the account |
 | `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | recommended | Object storage for uploads. Without them Medusa writes to the container filesystem, which does not survive a deploy |
 | `S3_REGION`, `S3_FORCE_PATH_STYLE` | no | Default to `auto` and virtual-host addressing |
-| `STOREFRONT_URL` | no | Added to `STORE_CORS` and `AUTH_CORS` |
+| `STOREFRONT_URL` | with Mollie | Added to `STORE_CORS` and `AUTH_CORS`; Mollie only returns customers to this address |
+| `STRIPE_API_KEY` | no | Turns on Stripe (secret key) |
+| `STRIPE_WEBHOOK_SECRET` | with Stripe | Signing secret of the Stripe webhook |
+| `MOLLIE_API_KEY` | no | Turns on Mollie (`test_...` or `live_...`) |
+| `MOLLIE_DESCRIPTION` | no | Text on the customer's bank statement |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | no | Override the derived origin lists outright |
 
 ## Why uploads are served through `/media`
@@ -48,3 +52,10 @@ bytes flowing from storage rather than through Node.
 
 `src/migration-scripts/initial-data-seed.ts` is taken unmodified from
 [`medusajs/dtc-starter`](https://github.com/medusajs/dtc-starter) (MIT).
+
+## Betalen met Stripe en Mollie
+
+Een aanbieder verschijnt pas als zijn sleutel is ingevuld. Zet de variabelen op **beide** services (`medusa-server` en `medusa-worker`), want de worker verwerkt de meldingen. Zet de aanbieder daarna aan bij Settings > Regions > Payment Providers.
+
+- **Mollie** (`src/modules/mollie`): meldingen gaan automatisch naar `/hooks/payment/mollie_mollie`, in Mollie hoef je niets in te stellen. Terugbetalen kan vanuit de Medusa-admin.
+- **Stripe**: maak zelf een webhook naar `/hooks/payment/stripe_stripe` met de events `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.amount_capturable_updated` en `payment_intent.partially_funded`. Gebruik je de aparte aanbieder Stripe Bancontact, dan is het adres `/hooks/payment/stripe-bancontact_stripe`.
