@@ -39,6 +39,20 @@ you build yourself — so this repository *is* the image.
 | `MOLLIE_DESCRIPTION` | no | Text on the customer's bank statement |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | no | Override the derived origin lists outright |
 
+## Foto's op Cloudflare R2
+
+Zet deze variabelen op **medusa-server én medusa-worker**. Zodra de eerste vier er
+staan, gaan nieuwe foto's naar R2. Foto's die al in de Railway-bucket staan blijven
+werken: laat de `S3_*`-variabelen dus staan.
+
+| Variabele | Waarde |
+| --- | --- |
+| `R2_ACCOUNT_ID` | Account ID van Cloudflare |
+| `R2_BUCKET` | Naam van de bucket |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | R2-token met Object Read & Write op die ene bucket |
+| `R2_PUBLIC_URL` | Optioneel, het domein dat je aan de bucket koppelt, bv. `https://foto.jouwdomein.be`. Leeg: foto's lopen via `/media` |
+| `R2_ENDPOINT` | Alleen voor een bucket met EU-jurisdictie: `https://<account>.eu.r2.cloudflarestorage.com` |
+
 ## Why uploads are served through `/media`
 
 Medusa stores an absolute URL on every uploaded file, and shoppers fetch product

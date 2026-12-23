@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils"
+import { clientOpties, opslagen } from "./src/lib/opslag"
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
@@ -32,36 +33,35 @@ const origins = (...values: (string | undefined)[]) =>
 
 const redisUrl = process.env.REDIS_URL
 
-const s3Bucket = process.env.S3_BUCKET
-const s3Endpoint = process.env.S3_ENDPOINT
-const s3AccessKeyId = process.env.S3_ACCESS_KEY_ID
-const s3SecretAccessKey = process.env.S3_SECRET_ACCESS_KEY
-const useS3 = Boolean(s3Bucket && s3AccessKeyId && s3SecretAccessKey)
+const opslag = opslagen()[0]
 
 /**
+ * Cloudflare R2 gaat voor zodra zijn sleutels zijn ingevuld, anders de bucket
+ * van Railway (zie src/lib/opslag.ts). Met R2_PUBLIC_URL komen foto's rechtstreeks
+ * van je eigen fotodomein, met de cache van Cloudflare. Zonder dat adres gaat het
+ * via /media, zoals hieronder beschreven.
+ *
  * Uploads are served back through this app's own /media/:key route, which signs
  * a short-lived read against the bucket. Railway's managed buckets answer 403 to
  * anonymous GETs and implement no bucket policy, so a raw bucket URL would leave
  * every product image broken for logged-out shoppers.
  */
-const fileProvider = useS3
+const fileProvider = opslag
   ? {
       resolve: "@medusajs/medusa/file-s3",
       id: "s3",
       options: {
-        file_url: `${publicUrl}/media`,
+        file_url: opslag.publicUrl || `${publicUrl}/media`,
         authentication_method: "access-key",
-        access_key_id: s3AccessKeyId,
-        secret_access_key: s3SecretAccessKey,
-        region: process.env.S3_REGION || "auto",
-        bucket: s3Bucket,
-        endpoint: s3Endpoint,
-        // Railway's bucket ignores canned ACLs; omitting the header keeps the
-        // same call working against S3 backends that reject them outright.
+        access_key_id: opslag.accessKeyId,
+        secret_access_key: opslag.secretAccessKey,
+        region: opslag.region,
+        bucket: opslag.bucket,
+        endpoint: opslag.endpoint,
+        // Railway's bucket ignores canned ACLs and R2 has none; omitting the
+        // header keeps the same call working against both.
         acl: false,
-        additional_client_config: {
-          forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-        },
+        additional_client_config: clientOpties(opslag),
       },
     }
   : {

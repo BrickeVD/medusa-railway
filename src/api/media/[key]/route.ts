@@ -1,6 +1,7 @@
-import { GetObjectCommand, S3Client } from "@aws-sdk/client-s3"
+import { GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
+import { clientOpties, opslagen, type Opslag } from "../../../lib/opslag"
 
 /**
  * Public read surface for uploaded files.
@@ -18,31 +19,42 @@ import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 const REDIRECT_MAX_AGE = 300
 const SIGNED_URL_TTL = 3600
 
-let client: S3Client | undefined
+const clients = new Map<string, S3Client>()
 
-const getClient = (): S3Client | undefined => {
-  const bucket = process.env.S3_BUCKET
-  const accessKeyId = process.env.S3_ACCESS_KEY_ID
-  const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY
-
-  if (!bucket || !accessKeyId || !secretAccessKey) {
-    return undefined
+const clientVan = (o: Opslag): S3Client => {
+  let client = clients.get(o.naam)
+  if (!client) {
+    client = new S3Client({
+      credentials: {
+        accessKeyId: o.accessKeyId,
+        secretAccessKey: o.secretAccessKey,
+      },
+      region: o.region,
+      endpoint: o.endpoint,
+      ...clientOpties(o),
+    })
+    clients.set(o.naam, client)
   }
-
-  client ??= new S3Client({
-    credentials: { accessKeyId, secretAccessKey },
-    region: process.env.S3_REGION || "auto",
-    endpoint: process.env.S3_ENDPOINT,
-    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-  })
-
   return client
 }
 
-export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
-  const s3 = getClient()
+/** Met twee opslagplaatsen: neem de eerste waar het bestand echt staat. */
+const zoek = async (lijst: Opslag[], key: string): Promise<Opslag> => {
+  for (const o of lijst.slice(0, -1)) {
+    try {
+      await clientVan(o).send(new HeadObjectCommand({ Bucket: o.bucket, Key: key }))
+      return o
+    } catch {
+      // Niet hier (of even onbereikbaar): probeer de volgende.
+    }
+  }
+  return lijst[lijst.length - 1]
+}
 
-  if (!s3) {
+export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
+  const lijst = opslagen()
+
+  if (!lijst.length) {
     res.status(404).json({ message: "Object storage is not configured" })
     return
   }
@@ -55,9 +67,10 @@ export const GET = async (req: MedusaRequest, res: MedusaResponse) => {
   }
 
   try {
+    const o = await zoek(lijst, key)
     const url = await getSignedUrl(
-      s3,
-      new GetObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: key }),
+      clientVan(o),
+      new GetObjectCommand({ Bucket: o.bucket, Key: key }),
       { expiresIn: SIGNED_URL_TTL }
     )
 
