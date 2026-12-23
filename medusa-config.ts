@@ -35,6 +35,13 @@ const redisUrl = process.env.REDIS_URL
 
 const opslag = opslagen()[0]
 
+// Zo zie je in de logs waar foto's heen gaan. Sleutels staan hier nooit bij.
+console.log(
+  opslag
+    ? `[medusa-railway] foto's gaan naar ${opslag.naam}, bucket ${opslag.bucket}, ${opslag.endpoint}`
+    : "[medusa-railway] geen opslag ingesteld, foto's staan enkel op de schijf"
+)
+
 /**
  * Cloudflare R2 gaat voor zodra zijn sleutels zijn ingevuld, anders de bucket
  * van Railway (zie src/lib/opslag.ts). Met R2_PUBLIC_URL komen foto's rechtstreeks

@@ -42,6 +42,26 @@ export const opslagen = (): Opslag[] => {
   }
 
   if (env("S3_BUCKET") && env("S3_ACCESS_KEY_ID") && env("S3_SECRET_ACCESS_KEY")) {
+    // R2 spreekt S3, dus de sleutels van R2 mogen ook onder de S3-namen staan.
+    // Cloudflare toont het adres met de bucketnaam erachter: die moet eraf.
+    const isR2 = /\.r2\.cloudflarestorage\.com/i.test(env("S3_ENDPOINT"))
+    const adres = env("S3_ENDPOINT").replace(/\/+$/, "")
+    const url = env("R2_PUBLIC_URL").replace(/\/+$/, "")
+
+    if (isR2) {
+      lijst.push({
+        naam: "r2",
+        bucket: env("S3_BUCKET"),
+        endpoint: `https://${adres.replace(/^https?:\/\//i, "").split("/")[0]}`,
+        region: "auto",
+        accessKeyId: env("S3_ACCESS_KEY_ID"),
+        secretAccessKey: env("S3_SECRET_ACCESS_KEY"),
+        publicUrl: url && !/^https?:/.test(url) ? `https://${url}` : url,
+        forcePathStyle: true,
+      })
+      return lijst
+    }
+
     lijst.push({
       naam: "s3",
       bucket: env("S3_BUCKET"),

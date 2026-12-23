@@ -53,6 +53,9 @@ werken: laat de `S3_*`-variabelen dus staan.
 | `R2_PUBLIC_URL` | Optioneel, het domein dat je aan de bucket koppelt, bv. `https://foto.jouwdomein.be`. Leeg: foto's lopen via `/media` |
 | `R2_ENDPOINT` | Alleen voor een bucket met EU-jurisdictie: `https://<account>.eu.r2.cloudflarestorage.com` |
 
+De R2-sleutels mogen ook onder de `S3_*`-namen staan (`S3_ENDPOINT` eindigt dan op
+`.r2.cloudflarestorage.com`). Medusa herkent dat zelf.
+
 ## Why uploads are served through `/media`
 
 Medusa stores an absolute URL on every uploaded file, and shoppers fetch product
