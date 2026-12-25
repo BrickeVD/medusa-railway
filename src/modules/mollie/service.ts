@@ -38,6 +38,8 @@ export type MollieOptions = {
   serverUrl: string
   /** Publiek adres van de winkel; klanten worden alleen daarheen teruggestuurd. */
   storefrontUrl: string
+  /** Andere winkels op dezelfde Medusa die ook met Mollie afrekenen */
+  extraWinkels?: string[]
   description?: string
   /** Alleen voor tests tegen een nagebootste Mollie. */
   apiEndpoint?: string
@@ -333,7 +335,9 @@ class MollieProviderService extends AbstractPaymentProvider<MollieOptions> {
     const ok =
       typeof value === "string" &&
       URL.canParse(value) &&
-      new URL(value).origin === new URL(this.options_.storefrontUrl).origin
+      [this.options_.storefrontUrl, ...(this.options_.extraWinkels ?? [])].some(
+        (w) => new URL(value).origin === new URL(w).origin
+      )
     if (!ok) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,

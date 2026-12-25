@@ -21,6 +21,9 @@ const publicUrl = (
 
 const storefrontUrl = (process.env.STOREFRONT_URL || "").replace(/\/+$/, "")
 
+/** Miobra rekent af via dezelfde Medusa, naast de winkel in STOREFRONT_URL */
+const miobraUrl = (process.env.MIOBRA_WINKEL || "https://miobra.be").replace(/\/+$/, "")
+
 const origins = (...values: (string | undefined)[]) =>
   Array.from(
     new Set(
@@ -110,7 +113,8 @@ const paymentProviders = [
           options: {
             apiKey: mollieKey,
             serverUrl: publicUrl,
-            storefrontUrl,
+            storefrontUrl: storefrontUrl || miobraUrl,
+            extraWinkels: [miobraUrl],
             description: process.env.MOLLIE_DESCRIPTION,
             apiEndpoint: process.env.MOLLIE_API_ENDPOINT,
           },
