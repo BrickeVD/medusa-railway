@@ -15,6 +15,9 @@ you build yourself — so this repository *is* the image.
 | `medusa-config.ts` | Redis caching / event bus / workflow engine / locking, S3 file storage, CORS and worker mode, all driven by environment variables |
 | `src/api/media/[key]/route.ts` | Public read surface for uploads: signs a short-lived bucket read and redirects |
 | `src/migration-scripts/initial-data-seed.ts` | Upstream's starter seed (store, region, sales channel, publishable key, warehouse, shipping options, demo products), run by `medusa db:migrate` |
+| `src/lib/etim/` | ETIM 10.0 class model (ETIM International, ODC-BY) and the logic behind the "Eigenschappen" block on product and variant pages. `metadata.etim` is the source, `metadata.kenmerken` the derived text the shop reads |
+| `src/subscribers/etim-bewaken.ts` | Puts `kenmerken` back when a script overwrites properties saved in the admin |
+| `src/jobs/etim-maten.ts` | Nightly: fills empty height, width, length and weight from the properties |
 | `docker-entrypoint.sh` | Migrates on the server, waits for the schema on the worker, bootstraps the first admin |
 | `bin/wait-for-schema.js` | The worker's wait — Railway has no service ordering and Medusa's migrations take no advisory lock |
 
