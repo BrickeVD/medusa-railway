@@ -17,7 +17,7 @@ export const POST = async (req: MedusaRequest, res: MedusaResponse) => {
   if (!o) return res.json({ gevonden: false })
 
   const oud = String(o.metadata?.herroeping ?? "")
-  const regel = `${new Date().toISOString()} ${v("naam", 120)}: ${v("wat", 1000) || "alles"}`
-  await req.scope.resolve(Modules.ORDER).updateOrders(o.id, { metadata: { ...o.metadata, herroeping: [oud, regel].filter(Boolean).join("\n").slice(-6000) } })
+  const regel = `${new Date().toISOString()} ${v("naam", 120)}: ${v("wat", 12_000) || "alles"}`
+  await req.scope.resolve(Modules.ORDER).updateOrders(o.id, { metadata: { ...o.metadata, herroeping: [oud, regel].filter(Boolean).join("\n").slice(-30_000) } })
   res.json({ gevonden: true })
 }
