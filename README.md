@@ -79,3 +79,9 @@ Een aanbieder verschijnt pas als zijn sleutel is ingevuld. Zet de variabelen op 
 
 - **Mollie** (`src/modules/mollie`): meldingen gaan automatisch naar `/hooks/payment/mollie_mollie`, in Mollie hoef je niets in te stellen. Terugbetalen kan vanuit de Medusa-admin.
 - **Stripe**: maak zelf een webhook naar `/hooks/payment/stripe_stripe` met de events `payment_intent.succeeded`, `payment_intent.payment_failed`, `payment_intent.amount_capturable_updated` en `payment_intent.partially_funded`. Gebruik je de aparte aanbieder Stripe Bancontact, dan is het adres `/hooks/payment/stripe-bancontact_stripe`.
+
+## Miobra
+
+- `src/subscribers/miobra-bestelling.ts` en `miobra-wachtwoord.ts` melden een nieuwe bestelling of een vergeten wachtwoord aan de winkel van Miobra (`/api/haak`). Die stuurt de mail. Andere winkels merken daar niets van.
+- `POST /store/miobra/herroeping` noteert een herroeping bij de bestelling (Metadata, `herroeping`). Annuleren en terugbetalen doe je zelf in de admin.
+- Variabelen op server en worker: `MIOBRA_HAAK` (verwijzing naar `DOSSIER_SECRET` van de winkel) en optioneel `MIOBRA_URL`.
