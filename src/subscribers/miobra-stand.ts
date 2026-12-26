@@ -31,9 +31,9 @@ export default async function miobraStand({ event, container }: SubscriberArgs<{
       inhoud = { merk: event.data.id, track, regels: (f?.items ?? []).map((i: any) => ({ id: i.line_item_id, n: Number(i.quantity) })) }
     }
     if (!orderId) return
-    const o = await haal("order", ["id", "display_id", "metadata", "items.quantity", "items.detail.shipped_quantity", "items.detail.delivered_quantity", "payment_collections.payments.captures.amount"], { id: orderId })
+    const o = await haal("order", ["id", "display_id", "metadata", "items.detail.quantity", "items.detail.shipped_quantity", "items.detail.delivered_quantity", "payment_collections.payments.captures.amount"], { id: orderId })
     if (!o || !VAN_MIOBRA.includes(o.metadata?.bron)) return
-    const alles = (veld: string) => (o.items ?? []).every((i: any) => Number(i.detail?.[veld] ?? 0) >= Number(i.quantity))
+    const alles = (veld: string) => (o.items ?? []).every((i: any) => Number(i.detail?.[veld] ?? 0) >= Number(i.detail?.quantity ?? Infinity))
     if (event.name === "order.canceled") {
       const betaald = (o.payment_collections ?? []).some((c: any) => (c.payments ?? []).some((p: any) => som(p.captures, "amount") > 0))
       inhoud = { soort: "geannuleerd", betaald }
