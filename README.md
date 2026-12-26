@@ -82,8 +82,5 @@ Een aanbieder verschijnt pas als zijn sleutel is ingevuld. Zet de variabelen op 
 
 ## Miobra
 
-- `src/subscribers/miobra-bestelling.ts` en `miobra-wachtwoord.ts` melden een nieuwe bestelling of een vergeten wachtwoord aan de winkel van Miobra (`/api/haak`). Die stuurt de mail. Andere winkels merken daar niets van.
-- `src/subscribers/miobra-stand.ts` meldt verzonden, geleverd (pas als alles er is), geannuleerd en terugbetaald. Zet in de admin "Send notification" uit om geen mail te sturen bij een verzending of levering. Vul de volglink in bij het verzenden, dan staat ze in de mail.
-- `POST /store/miobra/herroeping` noteert een herroeping bij de bestelling (Metadata, `herroeping`). Annuleren en terugbetalen doe je zelf in de admin.
-- Variabelen op server en worker: `MIOBRA_HAAK` (verwijzing naar `DOSSIER_SECRET` van de winkel) en optioneel `MIOBRA_URL`.
+- Miobra heeft een eigen databank voor klanten en leest bestellingen via de gewone winkel-API. Hier staat dus geen code voor accounts of mails van Miobra, zodat Medusa los kan worden bijgewerkt.
 - `MIOBRA_WINKEL` (standaard `https://miobra.be`): Mollie mag klanten ook naar dit adres terugsturen, naast `STOREFRONT_URL`.
